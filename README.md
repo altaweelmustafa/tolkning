@@ -6,11 +6,11 @@ A self-hosted Quranic tafsir and Islamic Q&A system powered by ALLaM-7B; an open
 
 ## Features
 
-— Generate a full tafsir for any of the 114 Surahs in Arabic or English, rendered in Markdown with section headers
-— A chatbot locked to Islamic and Quranic topics; asks about verses, rulings, hadith, or Islamic history
-— Export the tafsir as a formatted PDF with Arabic typography
-— No data leaves your machine; everything runs in Docker on your server
-— Full Amiri Arabic font throughout the UI
+- Generate a full tafsir for any of the 114 Surahs in Arabic or English, rendered in Markdown with section headers
+- A chatbot locked to Islamic and Quranic topics; asks about verses, rulings, hadith, or Islamic history
+- Export the tafsir as a formatted PDF with Arabic typography
+- No data leaves your machine; everything runs in Docker on your server
+- Full Amiri Arabic font throughout the UI
 
 ---
 
