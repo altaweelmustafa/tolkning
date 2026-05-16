@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تلكنينغ — تفسير القرآن الكريم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+<style>
+  :root {
+    --ink:       #0f0e0c;
+    --parchment: #f5f0e8;
+    --gold:      #b8860b;
+    --gold-light:#d4a843;
+    --gold-pale: #f0e6c8;
+    --deep:      #1c1409;
+    --muted:     #6b5c3e;
+    --border:    #c9a84c;
+    --error:     #8b2020;
+    --white:     #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'Amiri', serif;
+    min-height: 100vh;
+    direction: rtl;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(180,140,30,0.04) 40px, rgba(180,140,30,0.04) 41px),
+      repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(180,140,30,0.04) 40px, rgba(180,140,30,0.04) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::after {
+    content: '✦';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--parchment);
+    color: var(--gold);
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  .bismillah {
+    font-size: clamp(18px, 4vw, 26px);
+    color: var(--gold);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  .app-title {
+    font-family: 'Amiri', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 4px;
+  }
+
+  .app-subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── Status ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #ccc;
+    transition: background 0.4s;
+    flex-shrink: 0;
+  }
+  .status-dot.ready   { background: #4caf50; box-shadow: 0 0 6px #4caf5088; }
+  .status-dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+  .status-dot.error   { background: var(--error); }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .tab-btn {
+    padding: 12px 28px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    font-family: 'Amiri', serif;
+    font-size: 17px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--deep);
+    border-bottom-color: var(--gold);
+    font-weight: 700;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 20px rgba(180,140,30,0.07);
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 5px; left: 5px; right: 5px; bottom: 5px;
+    border: 1px solid rgba(180,140,30,0.12);
+    pointer-events: none;
+  }
+
+  /* ── Form elements ── */
+  .form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 18px;
+  }
+
+  .select-wrapper { position: relative; }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    pointer-events: none;
+  }
+
+  select {
+    width: 100%;
+    padding: 11px 16px;
+    font-family: 'Amiri', serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(180,140,30,0.12); }
+
+  .lang-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    height: 44px;
+  }
+
+  .lang-btn {
+    flex: 1;
+    padding: 0 14px;
+    border: none;
+    background: var(--parchment);
+    color: var(--muted);
+    font-family: 'Amiri', serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+
+  .lang-btn.active { background: var(--gold); color: white; font-weight: 700; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--deep);
+    color: var(--gold-light);
+    font-family: 'Amiri', serif;
+    font-size: 18px;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
+  }
+
+  .primary-btn:hover:not(:disabled) { background: #2a1f08; color: var(--gold); }
+  .primary-btn:active:not(:disabled) { transform: scale(0.99); }
+  .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .spinner {
+    display: none;
+    width: 15px; height: 15px;
+    border: 2px solid rgba(212,168,67,0.3);
+    border-top-color: var(--gold-light);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Output card ── */
+  .output-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    box-shadow: 0 2px 20px rgba(180,140,30,0.07);
+    display: none;
+    position: relative;
+  }
+
+  .output-card::before {
+    content: '';
+    position: absolute;
+    top: 5px; left: 5px; right: 5px; bottom: 5px;
+    border: 1px solid rgba(180,140,30,0.1);
+    pointer-events: none;
+  }
+
+  .output-card.visible { display: block; }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--gold-pale);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .output-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--deep);
+  }
+
+  .export-btn {
+    padding: 7px 16px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Amiri', serif;
+    font-size: 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .export-btn:hover { background: var(--gold); color: white; }
+  .export-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .output-ornament {
+    text-align: center;
+    color: var(--gold);
+    font-size: 13px;
+    padding: 14px;
+    letter-spacing: 8px;
+  }
+
+  /* ── Markdown output ── */
+  #tafsir-text {
+    padding: 20px 32px 28px;
+    font-family: 'Amiri', serif;
+    font-size: 15pt;
+    line-height: 2.3;
+    color: var(--ink);
+    direction: rtl;
+    text-align: right;
+    min-height: 80px;
+  }
+
+  #tafsir-text.ltr-text { direction: ltr; text-align: left; }
+
+  #tafsir-text h2 {
+    font-size: 18pt;
+    color: var(--deep);
+    border-bottom: 1px solid var(--gold-pale);
+    padding-bottom: 4px;
+    margin: 24px 0 12px;
+  }
+
+  #tafsir-text h3 {
+    font-size: 15pt;
+    color: var(--muted);
+    margin: 16px 0 8px;
+  }
+
+  #tafsir-text strong { color: var(--deep); }
+
+  #tafsir-text p { margin-bottom: 12px; }
+
+  /* streaming plain text before markdown render */
+  #tafsir-raw {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--gold);
+    vertical-align: text-bottom;
+    animation: blink 0.8s step-end infinite;
+    margin-right: 2px;
+  }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* ── Chat ── */
+  .chat-messages {
+    min-height: 320px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-bottom: 1px solid var(--gold-pale);
+  }
+
+  .chat-empty {
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 15px;
+    margin: auto;
+    padding: 40px 0;
+  }
+
+  .msg {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 15pt;
+    line-height: 2;
+  }
+
+  .msg.user {
+    background: var(--deep);
+    color: var(--gold-pale);
+    align-self: flex-start;
+    border-radius: 2px 2px 2px 12px;
+  }
+
+  .msg.assistant {
+    background: var(--gold-pale);
+    color: var(--ink);
+    align-self: flex-end;
+    border-radius: 2px 2px 12px 2px;
+    border: 1px solid var(--border);
+  }
+
+  .msg.assistant h2,
+  .msg.assistant h3 { font-size: inherit; margin: 4px 0; color: var(--deep); }
+
+  .msg.assistant p { margin-bottom: 6px; }
+
+  .chat-input-row {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px;
+    align-items: flex-end;
+  }
+
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    font-family: 'Amiri', serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    outline: none;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  .chat-input:focus { border-color: var(--gold); }
+
+  .chat-send-btn {
+    padding: 10px 20px;
+    background: var(--deep);
+    color: var(--gold-light);
+    font-family: 'Amiri', serif;
+    font-size: 15px;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+    height: 44px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chat-send-btn:hover:not(:disabled) { background: #2a1f08; }
+  .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .clear-chat-btn {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid #ddd;
+    color: var(--muted);
+    font-family: 'Amiri', serif;
+    font-size: 13px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .clear-chat-btn:hover { border-color: var(--error); color: var(--error); }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gold-pale);
+  }
+
+  .chat-title { font-size: 17px; font-weight: 700; color: var(--deep); }
+
+  /* ── Error ── */
+  .error-msg {
+    background: #fff5f5;
+    border: 1px solid #e0a0a0;
+    color: var(--error);
+    padding: 12px 18px;
+    border-radius: 2px;
+    font-size: 15px;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(180,140,30,0.2);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    #tafsir-text { padding: 16px 18px 22px; font-size: 13pt; }
+    .msg { max-width: 95%; }
+    .tab-btn { padding: 10px 16px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="app-title">تلكنينغ</div>
+    <div class="app-subtitle">نظام تفسير القرآن الكريم</div>
+  </header>
+
+  <div class="status-bar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">جارٍ التحقق من الاتصال...</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tafsir')">📖 التفسير</button>
+    <button class="tab-btn" onclick="switchTab('chat')">💬 الاستشارة</button>
+  </div>
+
+  <!-- ══ TAFSIR TAB ══ -->
+  <div class="tab-panel active" id="tab-tafsir">
+
+    <div class="error-msg" id="tafsir-error"></div>
+
+    <div class="card">
+      <div class="form-row">
+        <div>
+          <label class="form-label">اختر السورة</label>
+          <div class="select-wrapper">
+            <select id="surah-select">
+              <option value="">— اختر سورة —</option>
+              {% for surah in surahs %}
+              <option value="{{ surah }}">{{ loop.index }}. سورة {{ surah }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="form-label">اللغة</label>
+          <div class="lang-toggle">
+            <button class="lang-btn active" data-lang="ar">العربية</button>
+            <button class="lang-btn" data-lang="en">الإنجليزية</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="generate-btn" onclick="generateTafsir()">
+        ✦ &nbsp; اعرض التفسير
+        <span class="spinner"></span>
+      </button>
+    </div>
+
+    <div class="output-card" id="output-card">
+      <div class="output-header">
+        <div class="output-title" id="output-title">تفسير السورة</div>
+        <button class="export-btn" id="export-btn" onclick="exportPDF()" disabled>⬇ تصدير PDF</button>
+      </div>
+      <div class="output-ornament">· · · ✦ · · ·</div>
+      <div id="tafsir-text"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ CHAT TAB ══ -->
+  <div class="tab-panel" id="tab-chat">
+
+    <div class="error-msg" id="chat-error"></div>
+
+    <div class="card" style="padding: 0;">
+      <div class="chat-header">
+        <div class="chat-title">✦ الاستشارة القرآنية</div>
+        <button class="clear-chat-btn" onclick="clearChat()">مسح المحادثة</button>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-empty" id="chat-empty">
+          اسأل عن آية، سورة، حكم شرعي، أو أي سؤال إسلامي...
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <textarea
+          class="chat-input"
+          id="chat-input"
+          placeholder="اكتب سؤالك هنا..."
+          rows="1"
+          onkeydown="handleChatKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="chat-send-btn" id="chat-send-btn" onclick="sendChat()">إرسال</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    تلكنينغ · مدعوم بـ ALLaM · يعمل محلياً على خادمك
+  </footer>
+
+</div>
+
+<script>
+  // ── Markdown config ──
+  marked.setOptions({ breaks: true, gfm: true });
+
+  // ── State ──
+  let currentLang      = 'ar';
+  let currentSurah     = '';
+  let currentContent   = '';
+  let isGenerating     = false;
+  let chatHistory      = [];
+  let isChatting       = false;
+
+  // ── Tab switch ──
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && name === 'tafsir') || (i === 1 && name === 'chat'));
+    });
+    document.getElementById('tab-tafsir').classList.toggle('active', name === 'tafsir');
+    document.getElementById('tab-chat').classList.toggle('active', name === 'chat');
+  }
+
+  // ── Language toggle ──
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLang = btn.dataset.lang;
+    });
+  });
+
+  // ── Health check ──
+  async function checkHealth() {
+    const dot  = document.getElementById('status-dot');
+    const text = document.getElementById('status-text');
+    try {
+      const r    = await fetch('/health');
+      const data = await r.json();
+      if (data.model_ready) {
+        dot.className    = 'status-dot ready';
+        text.textContent = `النموذج جاهز — ${data.model}`;
+      } else {
+        dot.className    = 'status-dot loading';
+        text.textContent = 'جارٍ تحميل النموذج... قد يستغرق بعض الوقت';
+        setTimeout(checkHealth, 8000);
+      }
+    } catch {
+      dot.className    = 'status-dot error';
+      text.textContent = 'تعذّر الاتصال بـ Ollama';
+    }
+  }
+
+  checkHealth();
+
+  // ── Generate Tafsir ──
+  async function generateTafsir() {
+    if (isGenerating) return;
+
+    const surahName = document.getElementById('surah-select').value;
+    if (!surahName) { showError('tafsir', 'الرجاء اختيار سورة أولاً'); return; }
+
+    hideError('tafsir');
+    isGenerating   = true;
+    currentSurah   = surahName;
+    currentContent = '';
+
+    const btn       = document.getElementById('generate-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const textEl    = document.getElementById('tafsir-text');
+    const titleEl   = document.getElementById('output-title');
+    const card      = document.getElementById('output-card');
+
+    btn.classList.add('loading');
+    btn.disabled     = true;
+    btn.innerHTML    = 'جارٍ التوليد... <span class="spinner"></span>';
+    exportBtn.disabled = true;
+    titleEl.textContent = `تفسير سورة ${surahName}`;
+    textEl.innerHTML = '';
+    textEl.className = currentLang === 'ar' ? '' : 'ltr-text';
+    card.classList.add('visible');
+
+    // Show raw streaming text with cursor
+    const rawEl = document.createElement('span');
+    rawEl.id    = 'tafsir-raw';
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    textEl.appendChild(rawEl);
+    textEl.appendChild(cursor);
+
+    try {
+      const resp = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ surah: surahName, language: currentLang })
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      const reader  = resp.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const lines = decoder.decode(value).split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            const data = JSON.parse(line.slice(6));
+            if (data.token) {
+              currentContent += data.token;
+              rawEl.textContent = currentContent;
+              card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+            if (data.done) {
+              // Render markdown after streaming completes
+              cursor.remove();
+              textEl.innerHTML = marked.parse(currentContent);
+              exportBtn.disabled = false;
+            }
+          } catch {}
+        }
+      }
+    } catch (err) {
+      cursor.remove();
+      showError('tafsir', `خطأ في التوليد: ${err.message}`);
+    } finally {
+      isGenerating = false;
+      btn.classList.remove('loading');
+      btn.disabled  = false;
+      btn.innerHTML = '✦ &nbsp; اعرض التفسير <span class="spinner"></span>';
+    }
+  }
+
+  // ── Export PDF ──
+  async function exportPDF() {
+    if (!currentContent) return;
+    const exportBtn = document.getElementById('export-btn');
+    exportBtn.disabled    = true;
+    exportBtn.textContent = '⏳ جارٍ التصدير...';
+
+    try {
+      const resp = await fetch('/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ surah: currentSurah, content: currentContent, language: currentLang })
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      const blob = await resp.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `tafsir_${currentSurah}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError('tafsir', `خطأ في التصدير: ${err.message}`);
+    } finally {
+      exportBtn.disabled    = false;
+      exportBtn.textContent = '⬇ تصدير PDF';
+    }
+  }
+
+  // ── Chat ──
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChat();
+    }
+  }
+
+  function appendMessage(role, content, isStreaming = false) {
+    const empty = document.getElementById('chat-empty');
+    if (empty) empty.remove();
+
+    const msgs = document.getElementById('chat-messages');
+    const div  = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.id = isStreaming ? 'streaming-msg' : '';
+
+    if (role === 'assistant') {
+      div.innerHTML = isStreaming ? '' : marked.parse(content);
+    } else {
+      div.textContent = content;
+    }
+
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  async function sendChat() {
+    if (isChatting) return;
+
+    const input   = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send-btn');
+    const question = input.value.trim();
+    if (!question) return;
+
+    hideError('chat');
+    input.value   = '';
+    input.style.height = 'auto';
+    isChatting    = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '...';
+
+    chatHistory.push({ role: 'user', content: question });
+    appendMessage('user', question);
+
+    // Placeholder assistant message
+    const assistantEl = appendMessage('assistant', '', true);
+    let assistantContent = '';
+
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    assistantEl.appendChild(cursor);
+
+    try {
+      const resp = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: chatHistory })
+      });
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+      const reader  = resp.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const lines = decoder.decode(value).split('\n');
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            const data = JSON.parse(line.slice(6));
+            if (data.token) {
+              assistantContent += data.token;
+              assistantEl.innerHTML = assistantContent;
+              assistantEl.appendChild(cursor);
+              document.getElementById('chat-messages').scrollTop = 99999;
+            }
+            if (data.done) {
+              cursor.remove();
+              assistantEl.id = '';
+              assistantEl.innerHTML = marked.parse(assistantContent);
+              chatHistory.push({ role: 'assistant', content: assistantContent });
+            }
+          } catch {}
+        }
+      }
+    } catch (err) {
+      cursor.remove();
+      assistantEl.textContent = `خطأ: ${err.message}`;
+      showError('chat', `خطأ في الاتصال: ${err.message}`);
+      chatHistory.pop();
+    } finally {
+      isChatting = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'إرسال';
+    }
+  }
+
+  function clearChat() {
+    chatHistory = [];
+    const msgs = document.getElementById('chat-messages');
+    msgs.innerHTML = `<div class="chat-empty" id="chat-empty">اسأل عن آية، سورة، حكم شرعي، أو أي سؤال إسلامي...</div>`;
+  }
+
+  // ── Error helpers ──
+  function showError(tab, msg) {
+    const el = document.getElementById(`${tab}-error`);
+    el.textContent  = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError(tab) {
+    document.getElementById(`${tab}-error`).style.display = 'none';
+  }
+</script>
+</body>
+</html>

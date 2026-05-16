@@ -1,0 +1,52 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: tolkning-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - tolkning-net
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: tolkning-ollama-init
+    depends_on:
+      - ollama
+    networks:
+      - tolkning-net
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: >
+      sh -c "
+        echo 'Waiting for Ollama to be ready...';
+        sleep 5;
+        ollama pull iKhalid/ALLaM:7b;
+        echo 'Model pulled successfully.'
+      "
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    restart: "no"
+
+  tafsir-app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: tolkning-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=iKhalid/ALLaM:7b
+    depends_on:
+      - ollama
+    networks:
+      - tolkning-net
+
+volumes:
+  ollama_data:
+
+networks:
+  tolkning-net:
+    driver: bridge
